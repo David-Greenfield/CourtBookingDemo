@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourtSync — White-Label Tennis Club Reservations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --brand: #059669;
+      --brand-hover: #047857;
+      --brand-soft: #ecfdf5;
+      --brand-border: #a7f3d0;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .bg-brand { background-color: var(--brand); }
+    .bg-brand-soft { background-color: var(--brand-soft); }
+    .text-brand { color: var(--brand); }
+    .border-brand { border-color: var(--brand); }
+    .border-brand-soft { border-color: var(--brand-border); }
+    .btn-brand {
+      background-color: var(--brand);
+      color: #ffffff;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-brand:hover:not(:disabled) {
+      background-color: var(--brand-hover);
+    }
+    .btn-brand:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn-brand:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .ring-brand:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--brand-border);
+      border-color: var(--brand);
+    }
+    /* Custom subtle scrollbar for grid */
+    .grid-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .grid-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Sticky column & header styling */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+    }
+    .sticky-corner {
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 30;
+    }
+    .sticky-head {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Club Logo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="brandLogoBox" class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Tennis Ball SVG Icon -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M18.36 5.64a9 9 0 0 1-12.72 12.72"></path>
+            <path d="M5.64 5.64a9 9 0 0 1 12.72 12.72"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerClubName" class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight">Grandview Tennis Club</h1>
+          <p class="text-xs text-slate-500 hidden sm:block truncate">Court Reservation Portal • 30-min increments (60–120 min bookings)</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="openSettingsBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition shadow-sm">
+          <svg class="w-4 h-4 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="hidden sm:inline">White-Label Settings</span>
+          <span class="sm:hidden">Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- Toolbar: Date Selector, Holiday Indicator & Legend -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- Date Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <button id="prevDateBtn" title="Previous day" class="p-2 rounded-lg hover:bg-white hover:shadow-sm text-slate-600 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <input id="datePicker" type="date" class="bg-transparent px-2.5 py-1 text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer" />
+          <button id="nextDateBtn" title="Next day" class="p-2 rounded-lg hover:bg-white hover:shadow-sm text-slate-600 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <button id="todayBtn" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition">
+          Today
+        </button>
+
+        <!-- Holiday Toggle / Badge -->
+        <button id="quickHolidayBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition">
+          <!-- populated by JS -->
+        </button>
+      </div>
+
+      <!-- Hours & Legend -->
+      <div class="flex flex-wrap items-center justify-between lg:justify-end gap-x-5 gap-y-2 text-xs sm:text-sm">
+        <div id="hoursDisplay" class="flex items-center gap-1.5 text-slate-600 font-medium">
+          <!-- populated by JS -->
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-white border border-slate-300 inline-block"></span>
+            Available
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-brand-soft border border-brand-soft inline-block"></span>
+            Reserved
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-brand inline-block"></span>
+            Selected
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Court Reservation Grid Container -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Stats Strip -->
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex items-center gap-2 font-medium text-slate-800">
+          <span id="gridDateLabel">Friday, December 18, 2026</span>
+          <span id="holidayPill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">Holiday Hours</span>
+        </div>
+        <div id="gridStats" class="flex items-center gap-4 font-medium">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Closed All Day Banner (shown if holiday is marked closed) -->
+      <div id="closedState" class="hidden py-16 px-6 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <line x1="9" y1="14" x2="15" y2="20"></line>
+            <line x1="15" y1="14" x2="9" y2="20"></line>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Club Closed for Holiday</h3>
+        <p id="closedHolidayName" class="text-sm text-slate-500 mt-1 mb-5">No court reservations are available on this date.</p>
+        <button id="editHolidayFromClosedBtn" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold shadow-sm">
+          Adjust Holiday Hours
+        </button>
+      </div>
+
+      <!-- Scrollable Grid Table -->
+      <div id="gridWrapper" class="grid-scroll overflow-auto max-h-[68vh]">
+        <table id="courtGrid" class="w-full border-collapse text-left min-w-max">
+          <!-- Dynamically generated -->
+        </table>
+      </div>
+    </section>
+
+    <!-- Helpful Footer Note -->
+    <p class="text-center text-xs text-slate-400">
+      Tip: Click any <strong class="text-slate-600">Available</strong> slot to book (60, 90, or 120 minutes). Click any <strong class="text-slate-600">Reserved</strong> slot to view details or cancel. All changes are saved locally in your browser.
+    </p>
+  </main>
+
+  <!-- ==================== MODAL 1: White-Label Settings ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">White-Label Configuration</h2>
+          <p class="text-xs text-slate-500">Customize club branding, courts, and operating hours</p>
+        </div>
+        <button data-close="settingsModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-6 py-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Club Name -->
+        <div>
+          <label for="cfgClubName" class="block font-semibold text-slate-700 mb-1.5">Club Name</label>
+          <input id="cfgClubName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 ring-brand transition" placeholder="e.g. Grandview Tennis Club" />
+        </div>
+
+        <!-- Brand Color -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-2">Primary Brand Color</label>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2">
+              <button type="button" data-color="#059669" class="color-swatch w-8 h-8 rounded-full bg-emerald-600 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition" title="Court Emerald"></button>
+              <button type="button" data-color="#2563eb" class="color-swatch w-8 h-8 rounded-full bg-blue-600 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition" title="US Open Blue"></button>
+              <button type="button" data-color="#c2410c" class="color-swatch w-8 h-8 rounded-full bg-orange-700 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition" title="Roland-Garros Clay"></button>
+              <button type="button" data-color="#4f46e5" class="color-swatch w-8 h-8 rounded-full bg-indigo-600 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition" title="Royal Indigo"></button>
+              <button type="button" data-color="#be123c" class="color-swatch w-8 h-8 rounded-full bg-rose-700 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition" title="Heritage Crimson"></button>
+              <button type="button" data-color="#0f172a" class="color-swatch w-8 h-8 rounded-full bg-slate-900 ring-2 ring-offset-2 ring-transparent hover:scale-105 transition" title="Obsidian"></button>
+            </div>
+            <label class="inline-flex items-center gap-2 ml-auto text-xs font-medium text-slate-600 cursor-pointer">
+              Custom
+              <input id="cfgColor" type="color" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Number of Courts -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="cfgNumCourts" class="font-semibold text-slate-700">Number of Courts</label>
+            <span id="cfgNumCourtsVal" class="px-2 py-0.5 rounded-md bg-brand-soft text-brand font-bold text-xs">6 Courts</span>
+          </div>
+          <input id="cfgNumCourts" type="range" min="2" max="12" step="1" class="w-full accent-emerald-600 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-0.5">
+            <span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span>
+          </div>
+        </div>
+
+        <!-- Regular Operating Hours -->
+        <div class="pt-2 border-t border-slate-100">
+          <h3 class="font-semibold text-slate-800 mb-2.5">Regular Operating Hours</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="cfgRegOpen" class="block text-xs font-medium text-slate-500 mb-1">Opening Time</label>
+              <select id="cfgRegOpen" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white ring-brand"></select>
+            </div>
+            <div>
+              <label for="cfgRegClose" class="block text-xs font-medium text-slate-500 mb-1">Closing Time</label>
+              <select id="cfgRegClose" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white ring-brand"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Holiday Hours Override for Selected Date -->
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-amber-900">Holiday Override</h3>
+              <p class="text-xs text-amber-700">For selected date: <strong id="cfgHolidayDateLabel"></strong></p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="cfgHolidayEnabled" type="checkbox" class="sr-only peer">
+              <div class="w-11 h-6 bg-amber-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+            </label>
+          </div>
+
+          <div id="cfgHolidayFields" class="hidden space-y-3 pt-1">
+            <div>
+              <label for="cfgHolidayName" class="block text-xs font-medium text-amber-800 mb-1">Holiday Label</label>
+              <input id="cfgHolidayName" type="text" placeholder="e.g. Winter Solstice / Club Holiday" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <label class="flex items-center gap-2 text-xs font-medium text-amber-900 cursor-pointer">
+              <input id="cfgHolidayClosed" type="checkbox" class="rounded border-amber-400 text-amber-600 focus:ring-amber-500" />
+              Closed all day (disable bookings for this date)
+            </label>
+            <div id="cfgHolidayHoursRow" class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cfgHolidayOpen" class="block text-xs font-medium text-amber-800 mb-1">Holiday Open</label>
+                <select id="cfgHolidayOpen" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-slate-800"></select>
+              </div>
+              <div>
+                <label for="cfgHolidayClose" class="block text-xs font-medium text-amber-800 mb-1">Holiday Close</label>
+                <select id="cfgHolidayClose" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-slate-800"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <button id="resetDemoBtn" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline">
+          Reset Demo Data
+        </button>
+        <div class="flex items-center gap-2">
+          <button data-close="settingsModal" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium transition">
+            Cancel
+          </button>
+          <button id="saveSettingsBtn" type="button" class="btn-brand px-5 py-2 rounded-xl text-sm font-semibold shadow-sm">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: Book / Confirm Court ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Reserve Court</h2>
+          <p class="text-xs text-slate-500">Minimum 60 min • Maximum 120 min</p>
+        </div>
+        <button data-close="bookingModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="bookingForm" class="px-6 py-5 space-y-4 text-sm">
+        <!-- Summary Card -->
+        <div class="rounded-xl bg-brand-soft border border-brand-soft p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div id="bkCourtLabel" class="font-bold text-slate-900 text-base">Court 1</div>
+            <div id="bkDateLabel" class="text-xs text-slate-600 mt-0.5">Fri, Dec 18, 2026</div>
+          </div>
+          <div class="text-right">
+            <div id="bkTimeRange" class="font-bold text-brand text-sm">9:00 AM – 10:00 AM</div>
+            <div id="bkDurationText" class="text-xs text-slate-500 mt-0.5">60 minutes (2 slots)</div>
+          </div>
+        </div>
+
+        <!-- Duration Selector -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-2">Select Duration</label>
+          <div id="durationOptions" class="grid grid-cols-3 gap-2">
+            <!-- 60, 90, 120 buttons injected by JS -->
+          </div>
+          <p id="durationHint" class="text-xs text-amber-600 mt-1.5 hidden"></p>
+        </div>
+
+        <!-- Player Info -->
+        <div class="space-y-3">
+          <div>
+            <label for="bkPlayerName" class="block font-semibold text-slate-700 mb-1">Player Name</label>
+            <input id="bkPlayerName" type="text" required placeholder="e.g. Alex Morgan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 ring-brand transition" />
+          </div>
+          <div>
+            <label for="bkPlayerEmail" class="block font-semibold text-slate-700 mb-1">Email Address</label>
+            <input id="bkPlayerEmail" type="email" required placeholder="e.g. alex@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 ring-brand transition" />
+          </div>
+        </div>
+
+        <div id="bkError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <!-- Actions -->
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button data-close="bookingModal" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium transition">
+            Cancel
+          </button>
+          <button id="confirmBookingBtn" type="submit" class="btn-brand px-5 py-2.5 rounded-xl font-semibold shadow-sm">
+            Confirm Reservation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: Reservation Details / Cancel ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Reservation Details</h2>
+          <p class="text-xs text-slate-500">Booking ID: <span id="dtId" class="font-mono"></span></p>
+        </div>
+        <button data-close="detailModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="px-6 py-5 space-y-4 text-sm">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 divide-y divide-slate-200">
+          <div class="px-4 py-3 flex justify-between">
+            <span class="text-slate-500">Court</span>
+            <span id="dtCourt" class="font-semibold text-slate-900"></span>
+          </div>
+          <div class="px-4 py-3 flex justify-between">
+            <span class="text-slate-500">Date</span>
+            <span id="dtDate" class="font-semibold text-slate-900"></span>
+          </div>
+          <div class="px-4 py-3 flex justify-between">
+            <span class="text-slate-500">Time</span>
+            <span id="dtTime" class="font-semibold text-brand"></span>
+          </div>
+          <div class="px-4 py-3 flex justify-between">
+            <span class="text-slate-500">Duration</span>
+            <span id="dtDuration" class="font-semibold text-slate-900"></span>
+          </div>
+          <div class="px-4 py-3 flex justify-between">
+            <span class="text-slate-500">Player</span>
+            <span id="dtPlayer" class="font-semibold text-slate-900"></span>
+          </div>
+          <div class="px-4 py-3 flex justify-between gap-4">
+            <span class="text-slate-500 shrink-0">Email</span>
+            <span id="dtEmail" class="font-medium text-slate-700 truncate"></span>
+          </div>
+        </div>
+
+        <!-- Inline Cancel Confirmation -->
+        <div id="cancelConfirmBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-3">
+          <p class="text-xs font-medium text-rose-800">Are you sure you want to cancel this reservation? The time slots will immediately become available.</p>
+          <div class="flex justify-end gap-2">
+            <button id="abortCancelBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-xs font-medium text-slate-700 hover:bg-slate-50">
+              Keep Booking
+            </button>
+            <button id="confirmCancelBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white">
+              Yes, Cancel Booking
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <button id="initiateCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-sm font-semibold transition">
+          Cancel Booking
+        </button>
+        <button data-close="detailModal" type="button" class="btn-brand px-5 py-2 rounded-xl text-sm font-semibold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div id="toastInner" class="px-4 py-3 rounded-xl shadow-lg bg-slate-900 text-white text-sm font-medium flex items-center gap-2.5">
+      <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMsg">Saved!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'courtsync_whitelabel_v1';
+
+      // ---------- Helper Functions ----------
+      const pad = n => String(n).padStart(2, '0');
+
+      function toISODate(d) {
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function addDays(isoStr, days) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + days);
+        return toISODate(dt);
+      }
+
+      function formatDateLong(isoStr) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatDateShort(isoStr) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatMinutes(mins) {
+        const h24 = Math.floor(mins / 60);
+        const m = mins % 60;
+        const ampm = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return `${h12}:${pad(m)} ${ampm}`;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function shadeHex(hex, percent) {
+        const { r, g, b } = hexToRgb(hex);
+        const f = v => Math.max(0, Math.min(255, Math.round(v * (1 + percent))));
+        return `#${pad(f(r).toString(16))}${pad(f(g).toString(16))}${pad(f(b).toString(16))}`;
+      }
+
+      function applyBrandTheme(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const root = document.documentElement;
+        root.style.setProperty('--brand', hex);
+        root.style.setProperty('--brand-hover', shadeHex(hex, -0.15));
+        root.style.setProperty('--brand-soft', `rgba(${r}, ${g}, ${b}, 0.10)`);
+        root.style.setProperty('--brand-border', `rgba(${r}, ${g}, ${b}, 0.30)`);
+      }
+
+      let toastTimer;
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        document.getElementById('toastIcon').className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+        toast.classList.remove('opacity-0', 'translate-y-3');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-3');
+        }, 3000);
+      }
+
+      // ---------- Default Data ----------
+      function getDefaultState() {
+        const today = toISODate(new Date());
+        const tomorrow = addDays(today, 1);
+        return {
+          config: {
+            clubName: 'Grandview Tennis Club',
+            primaryColor: '#059669',
+            numCourts: 6,
+            regularOpen: 420,  // 7:00 AM
+            regularClose: 1320, // 10:00 PM
+            holidays: {
+              [addDays(today, 7)]: {
+                name: 'Winter Holiday Hours',
+                isClosed: false,
+                open: 540,  // 9:00 AM
+                close: 1080 // 6:00 PM
+              }
+            }
+          },
+          reservations: [
+            { id: 'BK-101', court: 1, date: today, startMin: 480, duration: 90, playerName: 'Marcus Vance', playerEmail: 'marcus.v@example.com' },
+            { id: 'BK-102', court: 2, date: today, startMin: 540, duration: 60, playerName: 'Elena Rostova', playerEmail: 'elena.r@example.com' },
+            { id: 'BK-103', court: 3, date: today, startMin: 600, duration: 120, playerName: 'David Chen', playerEmail: 'd.chen@example.com' },
+            { id: 'BK-104', court: 4, date: today, startMin: 510, duration: 60, playerName: 'Sofia Patel', playerEmail: 'sofia.p@example.com' },
+            { id: 'BK-105', court: 1, date: today, startMin: 720, duration: 60, playerName: 'Lucas Meyer', playerEmail: 'l.meyer@example.com' },
+            { id: 'BK-106', court: 5, date: today, startMin: 960, duration: 90, playerName: 'Chloe Bennett', playerEmail: 'chloe.b@example.com' },
+            { id: 'BK-107', court: 2, date: today, startMin: 1020, duration: 120, playerName: 'Noah Alvarez', playerEmail: 'noah.a@example.com' },
+            { id: 'BK-108', court: 6, date: today, startMin: 1080, duration: 60, playerName: 'Hannah Brooks', playerEmail: 'hannah.b@example.com' },
+            { id: 'BK-201', court: 1, date: tomorrow, startMin: 540, duration: 90, playerName: 'Liam O\'Connor', playerEmail: 'liam.o@example.com' },
+            { id: 'BK-202', court: 3, date: tomorrow, startMin: 660, duration: 60, playerName: 'Amira Hassan', playerEmail: 'amira.h@example.com' }
+          ]
+        };
+      }
+
+      // ---------- State Load / Save ----------
+      let state = loadState();
+      let selectedDate = toISODate(new Date());
+      let pendingBooking = null; // { court, startMin, duration }
+      let activeDetailId = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {
+          console.warn('Could not load state from localStorage:', e);
+        }
+        const def = getDefaultState();
+        saveState(def);
+        return def;
+      }
+
+      function saveState(nextState = state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        } catch (e) {
+          console.warn('Could not save state:', e);
+        }
+      }
+
+      function getOperatingHours(dateStr) {
+        const hol = state.config.holidays && state.config.holidays[dateStr];
+        if (hol) {
+          return {
+            isHoliday: true,
+            name: hol.name || 'Holiday Hours',
+            isClosed: !!hol.isClosed,
+            open: hol.open,
+            close: hol.close
+          };
+        }
+        return {
+          isHoliday: false,
+          name: '',
+          isClosed: false,
+          open: state.config.regularOpen,
+          close: state.config.regularClose
+        };
+      }
+
+      function findReservationAt(court, dateStr, min) {
+        return state.reservations.find(
+          r => r.court === court && r.date === dateStr && min >= r.startMin && min < r.startMin + r.duration
+        );
+      }
+
+      function canBook(court, dateStr, startMin, duration) {
+        const hours = getOperatingHours(dateStr);
+        if (hours.isClosed) return false;
+        if (startMin < hours.open || startMin + duration > hours.close) return false;
+        for (let t = startMin; t < startMin + duration; t += 30) {
+          if (findReservationAt(court, dateStr, t)) return false;
+        }
+        return true;
+      }
+
+      // ---------- Render Main UI ----------
+      function render() {
+        applyBrandTheme(state.config.primaryColor);
+        document.getElementById('headerClubName').textContent = state.config.clubName;
+        document.title = `${state.config.clubName} — Court Reservations`;
+
+        const datePicker = document.getElementById('datePicker');
+        datePicker.value = selectedDate;
+        document.getElementById('gridDateLabel').textContent = formatDateLong(selectedDate);
+
+        const hours = getOperatingHours(selectedDate);
+        const holidayPill = document.getElementById('holidayPill');
+        const quickHolidayBtn = document.getElementById('quickHolidayBtn');
+        const hoursDisplay = document.getElementById('hoursDisplay');
+
+        if (hours.isHoliday) {
+          holidayPill.textContent = hours.isClosed ? `${hours.name} (Closed)` : hours.name;
+          holidayPill.classList.remove('hidden');
+          quickHolidayBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
+          quickHolidayBtn.innerHTML = `<span>★</span> <span>Holiday Active</span>`;
+        } else {
+          holidayPill.classList.add('hidden');
+          quickHolidayBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+          quickHolidayBtn.innerHTML = `<span>+</span> <span>Set Holiday Hours</span>`;
+        }
+
+        if (hours.isClosed) {
+          hoursDisplay.innerHTML = `<span class="text-amber-700 font-semibold">Closed all day</span>`;
+          document.getElementById('closedState').classList.remove('hidden');
+          document.getElementById('closedHolidayName').textContent = `${hours.name} — No court reservations are available on this date.`;
+          document.getElementById('gridWrapper').classList.add('hidden');
+          document.getElementById('gridStats').innerHTML = `<span>0 / 0 slots available</span>`;
+          return;
+        }
+
+        document.getElementById('closedState').classList.add('hidden');
+        document.getElementById('gridWrapper').classList.remove('hidden');
+        hoursDisplay.innerHTML = `
+          <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>${formatMinutes(hours.open)} – ${formatMinutes(hours.close)}</span>
+        `;
+
+        renderGrid(hours);
+      }
+
+      function renderGrid(hours) {
+        const table = document.getElementById('courtGrid');
+        const numCourts = state.config.numCourts;
+        const slots = [];
+        for (let t = hours.open; t < hours.close; t += 30) {
+          slots.push(t);
+        }
+
+        let totalSlotCount = slots.length * numCourts;
+        let reservedSlotCount = 0;
+
+        // Table Head
+        let html = `<thead><tr class="bg-slate-50 border-b border-slate-200">`;
+        html += `<th class="sticky-corner bg-slate-50 border-r border-slate-200 px-3 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-24 text-center">Time</th>`;
+        for (let c = 1; c <= numCourts; c++) {
+          html += `<th class="sticky-head bg-slate-50 border-r border-slate-200 last:border-r-0 px-3 py-3 text-xs font-bold text-slate-700 text-center min-w-[130px]">Court ${c}</th>`;
+        }
+        html += `</tr></thead><tbody>`;
+
+        // Track cells already covered by a rowspan
+        const skipMap = {};
+
+        for (let rIdx = 0; rIdx < slots.length; rIdx++) {
+          const min = slots[rIdx];
+          const isHour = min % 60 === 0;
+          html += `<tr class="${isHour ? 'border-t border-slate-200' : 'border-t border-slate-100'}">`;
+
+          // Time column
+          html += `<td class="sticky-col bg-white border-r border-slate-200 px-2.5 h-11 text-[11px] font-medium ${isHour ? 'text-slate-700 font-semibold' : 'text-slate-400'} text-right whitespace-nowrap align-middle">
+            ${formatMinutes(min)}
+          </td>`;
+
+          for (let c = 1; c <= numCourts; c++) {
+            const key = `${c}_${min}`;
+            if (skipMap[key]) continue;
+
+            const res = findReservationAt(c, selectedDate, min);
+            if (res && res.startMin === min) {
+              const spanSlots = Math.min(Math.round(res.duration / 30), slots.length - rIdx);
+              for (let k = 1; k < spanSlots; k++) {
+                skipMap[`${c}_${min + k * 30}`] = true;
+              }
+              reservedSlotCount += spanSlots;
+
+              html += `<td rowspan="${spanSlots}" class="border-r border-slate-200 last:border-r-0 p-1 align-top">
+                <button data-res-id="${res.id}" class="w-full h-full min-h-[${spanSlots * 44 - 8}px] rounded-xl bg-brand-soft border border-brand-soft hover:brightness-95 transition p-2 text-left flex flex-col justify-between group cursor-pointer" style="min-height: ${spanSlots * 44 - 8}px">
+                  <div class="flex items-start justify-between gap-1">
+                    <span class="text-xs font-bold text-slate-900 truncate leading-tight">${escapeHtml(res.playerName)}</span>
+                    <span class="text-[10px] font-semibold text-brand bg-white/80 px-1.5 py-0.5 rounded-md shrink-0">${res.duration}m</span>
+                  </div>
+                  <div class="text-[10px] font-medium text-slate-600 mt-1">
+                    ${formatMinutes(res.startMin)} – ${formatMinutes(res.startMin + res.duration)}
+                  </div>
+                </button>
+              </td>`;
+            } else {
+              // Available slot
+              const isSelected = pendingBooking && pendingBooking.court === c &&
+                min >= pendingBooking.startMin && min < pendingBooking.startMin + pendingBooking.duration;
+              const bookable60 = canBook(c, selectedDate, min, 60);
+
+              html += `<td class="border-r border-slate-200 last:border-r-0 p-0.5 h-11">
+                <button
+                  data-court="${c}"
+                  data-min="${min}"
+                  class="slot-btn w-full h-full rounded-lg text-[11px] font-medium transition flex items-center justify-center ${
+                    isSelected
+                      ? 'bg-brand text-white shadow-sm'
+                      : bookable60
+                        ? 'bg-white hover:bg-emerald-50 text-transparent hover:text-emerald-700 cursor-pointer'
+                        : 'bg-slate-50/70 text-slate-300 cursor-not-allowed'
+                  }"
+                  ${!bookable60 && !isSelected ? 'title="Less than 60 min available here"' : `title="Book Court ${c} at ${formatMinutes(min)}"`}
+                >
+                  ${isSelected ? 'Selected' : (bookable60 ? '+ Book' : '—')}
+                </button>
+              </td>`;
+            }
+          }
+
+          html += `</tr>`;
+        }
+
+        html += `</tbody>`;
+        table.innerHTML = html;
+
+        const openSlots = totalSlotCount - reservedSlotCount;
+        document.getElementById('gridStats').innerHTML = `
+          <span class="text-slate-500"><strong class="text-slate-800">${numCourts}</strong> Courts</span>
+          <span class="text-slate-500"><strong class="text-brand">${openSlots}</strong> Open slots</span>
+          <span class="text-slate-500"><strong class="text-slate-800">${state.reservations.filter(r => r.date === selectedDate && r.court <= numCourts).length}</strong> Bookings</span>
+        `;
+
+        // Attach cell listeners
+        table.querySelectorAll('.slot-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const court = Number(btn.dataset.court);
+            const startMin = Number(btn.dataset.min);
+            if (!canBook(court, selectedDate, startMin, 60)) {
+              showToast('Minimum booking is 60 minutes (2 consecutive open slots).', true);
+              return;
+            }
+            openBookingModal(court, startMin);
+          });
+        });
+
+        table.querySelectorAll('[data-res-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openDetailModal(btn.dataset.resId);
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      // ---------- Modal Helpers ----------
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        if (id === 'bookingModal') {
+          pendingBooking = null;
+          render();
+        }
+      }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      ['settingsModal', 'bookingModal', 'detailModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      // ---------- Booking Modal Logic ----------
+      function openBookingModal(court, startMin) {
+        pendingBooking = { court, startMin, duration: 60 };
+        render(); // highlight selected slot on grid
+
+        document.getElementById('bkCourtLabel').textContent = `Court ${court}`;
+        document.getElementById('bkDateLabel').textContent = formatDateShort(selectedDate);
+        document.getElementById('bkError').classList.add('hidden');
+        document.getElementById('bkPlayerName').value = '';
+        document.getElementById('bkPlayerEmail').value = '';
+
+        renderDurationButtons();
+        openModal('bookingModal');
+        setTimeout(() => document.getElementById('bkPlayerName').focus(), 50);
+      }
+
+      function renderDurationButtons() {
+        const { court, startMin, duration } = pendingBooking;
+        const container = document.getElementById('durationOptions');
+        const hint = document.getElementById('durationHint');
+        const options = [60, 90, 120];
+        let blockedAny = false;
+
+        container.innerHTML = options.map(dur => {
+          const valid = canBook(court, selectedDate, startMin, dur);
+          if (!valid) blockedAny = true;
+          const active = dur === duration;
+          return `
+            <button
+              type="button"
+              data-dur="${dur}"
+              ${!valid ? 'disabled' : ''}
+              class="py-2.5 px-2 rounded-xl border text-center transition font-semibold text-xs ${
+                active
+                  ? 'bg-brand text-white border-brand shadow-sm'
+                  : valid
+                    ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 cursor-pointer'
+                    : 'bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed line-through'
+              }"
+            >
+              <div>${dur} min</div>
+              <div class="text-[10px] font-normal opacity-80">${dur / 30} slots</div>
+            </button>
+          `;
+        }).join('');
+
+        if (blockedAny) {
+          hint.textContent = 'Longer durations are disabled due to another reservation or closing time.';
+          hint.classList.remove('hidden');
+        } else {
+          hint.classList.add('hidden');
+        }
+
+        document.getElementById('bkTimeRange').textContent = `${formatMinutes(startMin)} – ${formatMinutes(startMin + duration)}`;
+        document.getElementById('bkDurationText').textContent = `${duration} minutes (${duration / 30} slots)`;
+
+        container.querySelectorAll('[data-dur]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingBooking.duration = Number(btn.dataset.dur);
+            render();
+            renderDurationButtons();
+          });
+        });
+      }
+
+      document.getElementById('bookingForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!pendingBooking) return;
+
+        const name = document.getElementById('bkPlayerName').value.trim();
+        const email = document.getElementById('bkPlayerEmail').value.trim();
+        const errBox = document.getElementById('bkError');
+
+        if (!name || !email) {
+          errBox.textContent = 'Please enter both your name and email address.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!canBook(pendingBooking.court, selectedDate, pendingBooking.startMin, pendingBooking.duration)) {
+          errBox.textContent = 'This time range is no longer available.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const newRes = {
+          id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+          court: pendingBooking.court,
+          date: selectedDate,
+          startMin: pendingBooking.startMin,
+          duration: pendingBooking.duration,
+          playerName: name,
+          playerEmail: email
+        };
+
+        state.reservations.push(newRes);
+        saveState();
+        closeModal('bookingModal');
+        showToast(`Court ${newRes.court} booked for ${formatMinutes(newRes.startMin)}!`);
+      });
+
+      // ---------- Detail / Cancel Modal Logic ----------
+      function openDetailModal(resId) {
+        const res = state.reservations.find(r => r.id === resId);
+        if (!res) return;
+        activeDetailId = resId;
+
+        document.getElementById('dtId').textContent = res.id;
+        document.getElementById('dtCourt').textContent = `Court ${res.court}`;
+        document.getElementById('dtDate').textContent = formatDateShort(res.date);
+        document.getElementById('dtTime').textContent = `${formatMinutes(res.startMin)} – ${formatMinutes(res.startMin + res.duration)}`;
+        document.getElementById('dtDuration').textContent = `${res.duration} minutes`;
+        document.getElementById('dtPlayer').textContent = res.playerName;
+        document.getElementById('dtEmail').textContent = res.playerEmail;
+
+        document.getElementById('cancelConfirmBox').classList.add('hidden');
+        document.getElementById('initiateCancelBtn').classList.remove('hidden');
+        openModal('detailModal');
+      }
+
+      document.getElementById('initiateCancelBtn').addEventListener('click', () => {
+        document.getElementById('cancelConfirmBox').classList.remove('hidden');
+        document.getElementById('initiateCancelBtn').classList.add('hidden');
+      });
+
+      document.getElementById('abortCancelBtn').addEventListener('click', () => {
+        document.getElementById('cancelConfirmBox').classList.add('hidden');
+        document.getElementById('initiateCancelBtn').classList.remove('hidden');
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        state.reservations = state.reservations.filter(r => r.id !== activeDetailId);
+        saveState();
+        closeModal('detailModal');
+        render();
+        showToast('Reservation cancelled.');
+      });
+
+      // ---------- Settings / White-Label Modal Logic ----------
+      function populateHourSelect(selectEl, startH = 5, endH = 23) {
+        let html = '';
+        for (let m = startH * 60; m <= endH * 60; m += 30) {
+          html += `<option value="${m}">${formatMinutes(m)}</option>`;
+        }
+        selectEl.innerHTML = html;
+      }
+
+      populateHourSelect(document.getElementById('cfgRegOpen'), 5, 16);
+      populateHourSelect(document.getElementById('cfgRegClose'), 12, 23);
+      populateHourSelect(document.getElementById('cfgHolidayOpen'), 5, 18);
+      populateHourSelect(document.getElementById('cfgHolidayClose'), 10, 23);
+
+      function openSettingsModal(focusHoliday = false) {
+        const cfg = state.config;
+        document.getElementById('cfgClubName').value = cfg.clubName;
+        document.getElementById('cfgColor').value = cfg.primaryColor;
+        updateSwatchSelection(cfg.primaryColor);
+        document.getElementById('cfgNumCourts').value = cfg.numCourts;
+        document.getElementById('cfgNumCourtsVal').textContent = `${cfg.numCourts} Courts`;
+        document.getElementById('cfgRegOpen').value = cfg.regularOpen;
+        document.getElementById('cfgRegClose').value = cfg.regularClose;
+
+        // Holiday override for selectedDate
+        document.getElementById('cfgHolidayDateLabel').textContent = formatDateShort(selectedDate);
+        const hol = cfg.holidays[selectedDate];
+        const holEnabled = document.getElementById('cfgHolidayEnabled');
+        holEnabled.checked = !!hol || focusHoliday;
+        document.getElementById('cfgHolidayName').value = hol ? hol.name : 'Holiday Hours';
+        document.getElementById('cfgHolidayClosed').checked = hol ? !!hol.isClosed : false;
+        document.getElementById('cfgHolidayOpen').value = hol ? hol.open : 540;
+        document.getElementById('cfgHolidayClose').value = hol ? hol.close : 1080;
+
+        syncHolidayFieldsUI();
+        openModal('settingsModal');
+      }
+
+      function syncHolidayFieldsUI() {
+        const enabled = document.getElementById('cfgHolidayEnabled').checked;
+        const closed = document.getElementById('cfgHolidayClosed').checked;
+        document.getElementById('cfgHolidayFields').classList.toggle('hidden', !enabled);
+        document.getElementById('cfgHolidayHoursRow').classList.toggle('hidden', closed);
+      }
+
+      function updateSwatchSelection(hex) {
+        document.querySelectorAll('.color-swatch').forEach(btn => {
+          if (btn.dataset.color.toLowerCase() === hex.toLowerCase()) {
+            btn.classList.add('ring-slate-900');
+            btn.classList.remove('ring-transparent');
+          } else {
+            btn.classList.remove('ring-slate-900');
+            btn.classList.add('ring-transparent');
+          }
+        });
+      }
+
+      document.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hex = btn.dataset.color;
+          document.getElementById('cfgColor').value = hex;
+          updateSwatchSelection(hex);
+        });
+      });
+
+      document.getElementById('cfgColor').addEventListener('input', e => {
+        updateSwatchSelection(e.target.value);
+      });
+
+      document.getElementById('cfgNumCourts').addEventListener('input', e => {
+        document.getElementById('cfgNumCourtsVal').textContent = `${e.target.value} Courts`;
+      });
+
+      document.getElementById('cfgHolidayEnabled').addEventListener('change', syncHolidayFieldsUI);
+      document.getElementById('cfgHolidayClosed').addEventListener('change', syncHolidayFieldsUI);
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        const clubName = document.getElementById('cfgClubName').value.trim() || 'Tennis Club';
+        const primaryColor = document.getElementById('cfgColor').value || '#059669';
+        const numCourts = Number(document.getElementById('cfgNumCourts').value);
+        const regularOpen = Number(document.getElementById('cfgRegOpen').value);
+        const regularClose = Number(document.getElementById('cfgRegClose').value);
+
+        if (regularClose - regularOpen < 120) {
+          showToast('Closing time must be at least 2 hours after opening.', true);
+          return;
+        }
+
+        state.config.clubName = clubName;
+        state.config.primaryColor = primaryColor;
+        state.config.numCourts = numCourts;
+        state.config.regularOpen = regularOpen;
+        state.config.regularClose = regularClose;
+
+        if (!state.config.holidays) state.config.holidays = {};
+        if (document.getElementById('cfgHolidayEnabled').checked) {
+          const isClosed = document.getElementById('cfgHolidayClosed').checked;
+          const hOpen = Number(document.getElementById('cfgHolidayOpen').value);
+          const hClose = Number(document.getElementById('cfgHolidayClose').value);
+          if (!isClosed && hClose - hOpen < 120) {
+            showToast('Holiday closing time must be at least 2 hours after opening.', true);
+            return;
+          }
+          state.config.holidays[selectedDate] = {
+            name: document.getElementById('cfgHolidayName').value.trim() || 'Holiday Hours',
+            isClosed,
+            open: hOpen,
+            close: hClose
+          };
+        } else {
+          delete state.config.holidays[selectedDate];
+        }
+
+        saveState();
+        closeModal('settingsModal');
+        render();
+        showToast('White-label settings updated!');
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state = getDefaultState();
+        selectedDate = toISODate(new Date());
+        saveState();
+        closeModal('settingsModal');
+        render();
+        showToast('Demo data restored.');
+      });
+
+      // ---------- Toolbar Events ----------
+      document.getElementById('openSettingsBtn').addEventListener('click', () => openSettingsModal(false));
+      document.getElementById('quickHolidayBtn').addEventListener('click', () => openSettingsModal(true));
+      document.getElementById('editHolidayFromClosedBtn').addEventListener('click', () => openSettingsModal(true));
+
+      document.getElementById('datePicker').addEventListener('change', e => {
+        if (e.target.value) {
+          selectedDate = e.target.value;
+          render();
+        }
+      });
+
+      document.getElementById('prevDateBtn').addEventListener('click', () => {
+        selectedDate = addDays(selectedDate, -1);
+        render();
+      });
+
+      document.getElementById('nextDateBtn').addEventListener('click', () => {
+        selectedDate = addDays(selectedDate, 1);
+        render();
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        selectedDate = toISODate(new Date());
+        render();
+      });
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
